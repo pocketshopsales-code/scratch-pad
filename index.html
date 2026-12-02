@@ -6,135 +6,401 @@
     <title>Hermes Agent — Scratch Pad</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #ffffff;
+            --fg: #1a1a1a;
+            --muted: #6e6e6e;
+            --border: #e5e5e5;
+            --accent: #10a37f;
+            --accent-hover: #0e8e6f;
+            --card-bg: #fafafa;
+            --code-bg: #f4f4f4;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #202123;
+                --fg: #ececf1;
+                --muted: #8e8ea0;
+                --border: #2f3033;
+                --accent: #10a37f;
+                --accent-hover: #10b981;
+                --card-bg: #2a2b2e;
+                --code-bg: #2d2d2d;
+            }
+        }
         body {
-            font-family: 'JetBrains Mono', 'Fira Code', 'Monaco', monospace;
-            background: #0d1117;
-            color: #e6edf3;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--fg);
             min-height: 100vh;
             line-height: 1.6;
+            font-size: 15px;
         }
-        .terminal {
-            max-width: 900px;
+        .container {
+            max-width: 768px;
             margin: 0 auto;
-            padding: 2rem;
+            padding: 2rem 1.5rem;
         }
-        .header {
-            border-bottom: 1px solid #30363d;
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
             padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
             margin-bottom: 2rem;
         }
-        .prompt { color: #7ee787; font-weight: bold; }
-        .path { color: #79c0ff; }
-        .branch { color: #a371f7; background: #2d1b4e; padding: 0 0.5rem; border-radius: 3px; font-size: 0.85em; }
-        h1 { font-size: 2.5rem; font-weight: 700; margin: 1rem 0; background: linear-gradient(135deg, #7ee787, #79c0ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-        .subtitle { color: #8b949e; font-size: 1.2rem; margin-bottom: 2rem; }
-        .nav { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
-        .nav a { padding: 0.75rem 1.5rem; background: #161b22; border: 1px solid #30363d; border-radius: 6px; color: #e6edf3; text-decoration: none; transition: all 0.2s; }
-        .nav a:hover, .nav a.active { border-color: #79c0ff; background: #1f2a3a; }
-        .section { margin: 2rem 0; padding: 1.5rem; background: #161b22; border: 1px solid #30363d; border-radius: 8px; }
-        .section-title { color: #7ee787; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1rem; border-bottom: 1px solid #30363d; padding-bottom: 0.5rem; }
-        .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
-        .card { padding: 1rem; background: #0d1117; border: 1px solid #21262d; border-radius: 6px; transition: border-color 0.2s; }
-        .card:hover { border-color: #79c0ff; }
-        .card-title { color: #f0f6fc; font-weight: 600; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
-        .card-desc { color: #8b949e; font-size: 0.9rem; }
-        .status-bar { display: flex; gap: 2rem; margin-top: 2rem; padding: 1rem; background: #161b22; border: 1px solid #30363d; border-radius: 6px; flex-wrap: wrap; }
-        .status-item { display: flex; align-items: center; gap: 0.5rem; }
-        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #7ee787; box-shadow: 0 0 8px #7ee787; }
-        .status-dot.warning { background: #d29922; box-shadow: 0 0 8px #d29922; }
-        .footer { margin-top: 3rem; text-align: center; color: #484f58; font-size: 0.85rem; }
-        .footer a { color: #79c0ff; text-decoration: none; }
-        .footer a:hover { text-decoration: underline; }
-        .blink { animation: blink 1s infinite; }
-        @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
-        code { background: #161b22; padding: 0.15rem 0.4rem; border-radius: 3px; color: #ffa657; }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            font-size: 1.25rem;
+            color: var(--fg);
+        }
+        .logo svg { width: 28px; height: 28px; color: var(--accent); }
+        .nav {
+            display: flex;
+            gap: 0.25rem;
+        }
+        .nav-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--muted);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .nav-btn:hover { background: var(--card-bg); color: var(--fg); }
+        .nav-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+        h1 { font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .subtitle { color: var(--muted); margin-bottom: 2rem; }
+        .section { display: none; animation: fadeIn 0.15s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .card-title { font-weight: 600; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+        .card-title small { color: var(--muted); font-weight: 400; font-size: 0.875rem; }
+        .card-desc { color: var(--muted); font-size: 0.9375rem; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+        .tag { display: inline-block; padding: 0.125rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 500; }
+        .tag.ready { background: #dcfce7; color: #166534; }
+        .tag.wip { background: #fef3c7; color: #92400e; }
+        .tag.planned { background: #ede9fe; color: #5b21b6; }
+        @media (prefers-color-scheme: dark) {
+            .tag.ready { background: #14532d; color: #86efac; }
+            .tag.wip { background: #78350f; color: #fde047; }
+            .tag.planned { background: #3b0764; color: #c4b5fd; }
+        }
+        pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; overflow-x: auto; font-size: 0.8125rem; line-height: 1.5; }
+        code { font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace; }
+        .kw { color: #d94a4a; } .str { color: #1a8c5e; } .com { color: var(--muted); } .fn { color: #6f42c1; }
+        @media (prefers-color-scheme: dark) {
+            .kw { color: #f97583; } .str { color: #7ee787; } .fn { color: #d2a8ff; }
+        }
+        .status-row { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+        .status-item { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); font-size: 0.875rem; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+        .dot.warn { background: #f59e0b; }
+        footer { margin-top: 3rem; text-align: center; color: var(--muted); font-size: 0.8125rem; }
+        footer a { color: var(--accent); text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+        .empty { text-align: center; padding: 3rem; color: var(--muted); }
+        .empty svg { width: 48px; height: 48px; margin-bottom: 1rem; opacity: 0.5; }
+        .btn { padding: 0.5rem 1rem; border: 1px solid var(--border); background: var(--card-bg); color: var(--fg); border-radius: 6px; font-size: 0.875rem; cursor: pointer; }
+        .btn.primary { background: var(--accent); color: white; border-color: var(--accent); }
+        .btn:hover { opacity: 0.9; }
+        .lifecycle-info { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-top: 1rem; font-size: 0.875rem; color: var(--muted); }
     </style>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="terminal">
-        <div class="header">
-            <div class="prompt">pocketshopsales-code@hermes:~$</div>
-            <div class="path">cd <span class="branch">main</span> /scratch-pad</div>
-        </div>
-
-        <nav class="nav">
-            <a href="/" class="active">🏠 Presentation</a>
-            <a href="/logs/">📋 Logs</a>
-            <a href="/errors/">🐛 Errors</a>
-            <a href="/presentation/">🎯 Demos</a>
-        </nav>
-
-        <h1>HERMES AGENT</h1>
-        <p class="subtitle">Persistent Browser Automation • Google Identity • Advanced Web Navigation</p>
-
-        <div class="section">
-            <div class="section-title">Core Capabilities</div>
-            <div class="card-grid">
-                <div class="card"><div class="card-title">🌐 Persistent Browser</div><div class="card-desc">Chromium with profile persistence (cookies, localStorage, sessions survive restarts)</div></div>
-                <div class="card"><div class="card-title">👤 Multi-Profile Support</div><div class="card-desc">Isolated browser profiles with independent authentication (default/work/personal)</div></div>
-                <div class="card"><div class="card-title">🔍 DOM & Accessibility</div><div class="card-desc">Full page analysis, element queries, screenshots, AX tree inspection</div></div>
-                <div class="card"><div class="card-title">📝 Form Automation</div><div class="card-desc">Detection, filling, validation, submission with credential redaction</div></div>
-                <div class="card"><div class="card-title">🧠 Intelligent Planner</div><div class="card-desc">DOM+AX+visual understanding for unfamiliar sites, LLM fallback</div></div>
-                <div class="card"><div class="card-title">🔄 Navigation & Recovery</div><div class="card-desc">Error detection, checkpoint/restore, human-in-the-loop for CAPTCHA/2FA</div></div>
-                <div class="card"><div class="card-title">🖥️ Remote Human Takeover</div><div class="card-desc">noVNC-based browser viewing for MFA/CAPTCHA completion</div></div>
-                <div class="card"><div class="card-title">🔐 Google Auth (3 Modes)</div><div class="card-desc">OAuth 2.0 APIs, Browser Sign-In (App Password), Persistent cookies</div></div>
-                <div class="card"><div class="card-title">⚙️ Workflow Engine</div><div class="card-desc">Pre-built workflows with task memory and strategy extraction</div></div>
-                <div class="card"><div class="card-title">📚 Navigation Strategies</div><div class="card-desc">Extracted from workflows, security-reviewed, storable as skills</div></div>
-                <div class="card"><div class="card-title">🧠 Browser Task Memory</div><div class="card-desc">Resume interrupted workflows without repeating completed actions</div></div>
-                <div class="card"><div class="card-title">🛡️ Strict Credential Redaction</div><div class="card-desc">Screenshots, logs, errors, model context automatically sanitized</div></div>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                    <line x1="12" y1="22.08" x2="12" y2="12"/>
+                </svg>
+                Hermes Scratch Pad
             </div>
+            <nav class="nav">
+                <button class="nav-btn active" data-tab="presentation">Presentation</button>
+                <button class="nav-btn" data-tab="logs">Logs</button>
+                <button class="nav-btn" data-tab="errors">Errors</button>
+                <button class="nav-btn" data-tab="demos">Demos</button>
+            </nav>
+        </header>
+
+        <main>
+            <section id="presentation" class="section active">
+                <h1>Hermes Agent</h1>
+                <p class="subtitle">Persistent Browser Automation · Google Identity · Advanced Web Navigation</p>
+
+                <div class="card">
+                    <div class="card-title">Core Capabilities</div>
+                    <div class="grid">
+                        <div class="card"><div class="card-title">🌐 Persistent Browser</div><div class="card-desc">Chromium with profile persistence (cookies, localStorage, sessions survive restarts)</div></div>
+                        <div class="card"><div class="card-title">👤 Multi-Profile</div><div class="card-desc">Isolated profiles with independent auth (default/work/personal)</div></div>
+                        <div class="card"><div class="card-title">🔍 DOM & AX Tree</div><div class="card-desc">Full page analysis, element queries, screenshots, accessibility tree</div></div>
+                        <div class="card"><div class="card-title">📝 Form Automation</div><div class="card-desc">Detection, filling, validation, submission with credential redaction</div></div>
+                        <div class="card"><div class="card-title">🧠 Intelligent Planner</div><div class="card-desc">DOM+AX+visual understanding for unfamiliar sites</div></div>
+                        <div class="card"><div class="card-title">🔄 Navigation & Recovery</div><div class="card-desc">Error detection, checkpoint/restore, human-in-the-loop</div></div>
+                        <div class="card"><div class="card-title">🖥️ Remote Takeover</div><div class="card-desc">noVNC for MFA/CAPTCHA completion</div></div>
+                        <div class="card"><div class="card-title">🔐 Google Auth (3 Modes)</div><div class="card-desc">OAuth 2.0, Browser Sign-In (App Password), Persistent cookies</div></div>
+                        <div class="card"><div class="card-title">⚙️ Workflow Engine</div><div class="card-desc">Pre-built workflows with task memory and strategy extraction</div></div>
+                        <div class="card"><div class="card-title">📚 Navigation Strategies</div><div class="card-desc">Extracted from workflows, security-reviewed, storable as skills</div></div>
+                        <div class="card"><div class="card-title">🧠 Task Memory</div><div class="card-desc">Resume interrupted workflows without repeating actions</div></div>
+                        <div class="card"><div class="card-title">🛡️ Credential Redaction</div><div class="card-desc">Screenshots, logs, errors, model context auto-sanitized</div></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Hermes Tools (18 Registered)</div>
+                    <div class="grid">
+                        <div class="card"><div class="card-title">browser_open</div><div class="card-desc">Open URL in new tab</div></div>
+                        <div class="card"><div class="card-title">browser_navigate</div><div class="card-desc">Navigate existing tab</div></div>
+                        <div class="card"><div class="card-title">browser_screenshot</div><div class="card-desc">Capture page/element</div></div>
+                        <div class="card"><div class="card-title">browser_inspect</div><div class="card-desc">DOM, AX tree, element info</div></div>
+                        <div class="card"><div class="card-title">browser_click</div><div class="card-desc">Click element</div></div>
+                        <div class="card"><div class="card-title">browser_type</div><div class="card-desc">Type text into element</div></div>
+                        <div class="card"><div class="card-title">browser_fill_form</div><div class="card-desc">Fill form with data dict</div></div>
+                        <div class="card"><div class="card-title">browser_select</div><div class="card-desc">Select dropdown option</div></div>
+                        <div class="card"><div class="card-title">browser_upload</div><div class="card-desc">Upload file</div></div>
+                        <div class="card"><div class="card-title">browser_download</div><div class="card-desc">Download file</div></div>
+                        <div class="card"><div class="card-title">browser_tabs</div><div class="card-desc">List/close/activate tabs</div></div>
+                        <div class="card"><div class="card-title">browser_session_status</div><div class="card-desc">Get browser state</div></div>
+                        <div class="card"><div class="card-title">browser_wait</div><div class="card-desc">Wait for selector/URL/load</div></div>
+                        <div class="card"><div class="card-title">browser_recover</div><div class="card-desc">Attempt error recovery</div></div>
+                        <div class="card"><div class="card-title">browser_plan</div><div class="card-desc">Generate navigation plan</div></div>
+                        <div class="card"><div class="card-title">browser_strategy</div><div class="card-desc">Manage nav strategies</div></div>
+                        <div class="card"><div class="card-title">browser_profile</div><div class="card-desc">Manage browser profiles</div></div>
+                        <div class="card"><div class="card-title">browser_takeover</div><div class="card-desc">Human takeover via noVNC</div></div>
+                        <div class="card"><div class="card-title">browser_redact</div><div class="card-desc">Redact credentials</div></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Built-in Workflows</div>
+                    <div class="grid">
+                        <div class="card"><div class="card-title">account_registration</div><div class="card-desc">Register new account (email/password or Google SSO)</div></div>
+                        <div class="card"><div class="card-title">site_management</div><div class="card-desc">Navigate authenticated dashboard, make changes</div></div>
+                        <div class="card"><div class="card-title">research</div><div class="card-desc">Multi-site search, extract, compare</div></div>
+                        <div class="card"><div class="card-title">file_management</div><div class="card-desc">Upload/download via Drive, Gmail, or web</div></div>
+                    </div>
+                </div>
+
+                <div class="status-row">
+                    <div class="status-item"><span class="dot"></span>Browser Core: Running</div>
+                    <div class="status-item"><span class="dot"></span>Playwright: v1.48.0</div>
+                    <div class="status-item"><span class="dot"></span>Profiles: 3/3</div>
+                    <div class="status-item"><span class="dot"></span>Keyring: Unlocked</div>
+                    <div class="status-item"><span class="dot"></span>noVNC: Port 6080</div>
+                    <div class="status-item"><span class="dot warn"></span>Pages: Live</div>
+                </div>
+            </section>
+
+            <section id="logs" class="section">
+                <h1>Logs</h1>
+                <p class="subtitle">System events and build history</p>
+                <div class="empty">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                    <p>No logs to display yet</p>
+                    <p style="margin-top: 0.5rem; font-size: 0.875rem;">Logs will appear here after workflow runs</p>
+                </div>
+            </section>
+
+            <section id="errors" class="section">
+                <h1>Errors</h1>
+                <p class="subtitle">Tracked issues with status and fixes</p>
+                <div class="empty">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    <p>No errors recorded</p>
+                    <p style="margin-top: 0.5rem; font-size: 0.875rem;">Errors will appear here when tracked</p>
+                </div>
+            </section>
+
+            <section id="demos" class="section">
+                <h1>Demos</h1>
+                <p class="subtitle">Code examples and API usage patterns</p>
+
+                <div class="card">
+                    <div class="card-title">Browser Core Startup <span class="tag ready">Ready</span></div>
+                    <div class="card-desc">Start the persistent browser core with default profile.</div>
+                    <pre><code><span class="kw">import</span> asyncio
+<span class="kw">from</span> hermes_web_operator.config <span class="kw">import</span> load_config
+<span class="kw">from</span> hermes_web_operator.browser.core <span class="kw">import</span> BrowserCore
+
+<span class="kw">async def</span> <span class="fn">main</span>():
+    config = load_config()
+    core = BrowserCore(config)
+    await core.start()
+    print(<span class="str">"Running:"</span>, core.is_running())
+    print(<span class="str">"CDP:"</span>, core.cdp_endpoint)
+    await core.stop()
+
+asyncio.run(main())</code></pre>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Form Filling with Redaction <span class="tag ready">Ready</span></div>
+                    <div class="card-desc">Auto-detect forms, fill with data dict, submit, and redact secrets from logs.</div>
+                    <pre><code><span class="kw">from</span> hermes_web_operator.browser.forms <span class="kw">import</span> Forms
+<span class="kw">from</span> hermes_web_operator.browser.redaction <span class="kw">import</span> CredentialRedactor
+
+forms = Forms(page)
+redactor = CredentialRedactor(load_config())
+
+found = await forms.find_forms()
+results = await forms.fill_form(found[<span class="kw">0</span>], {
+    <span class="str">"email"</span>: <span class="str">"user@example.com"</span>,
+    <span class="str">"password"</span>: <span class="str">"secret123"</span>
+})
+
+log_text = <span class="str">f"Filled: {results}"</span>
+safe = redactor.redact_text(log_text)
+print(safe)  <span class="com"># password=***REDACTED***</span></code></pre>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Intelligent Navigation Planner <span class="tag wip">WIP</span></div>
+                    <div class="card-desc">Analyze page (DOM + AX + visual), generate plan for high-level goal, execute with variables.</div>
+                    <pre><code><span class="kw">from</span> hermes_web_operator.browser.planner <span class="kw">import</span> IntelligentNavigationPlanner
+
+planner = IntelligentNavigationPlanner(page)
+analysis = await planner.analyze_page()
+plan = await planner.generate_plan(<span class="str">"Login to GitHub and create repo"</span>)
+
+result = await planner.execute_plan(plan, {
+    <span class="str">"username"</span>: <span class="str">"myuser"</span>,
+    <span class="str">"password"</span>: <span class="str">"***REDACTED***"</span>,
+    <span class="str">"repo_name"</span>: <span class="str">"my-new-repo"</span>
+})</code></pre>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Human Takeover for MFA/CAPTCHA <span class="tag ready">Ready</span></div>
+                    <div class="card-desc">Launch noVNC remote viewer for human to complete verification challenges.</div>
+                    <pre><code><span class="kw">from</span> hermes_web_operator.browser.remote <span class="kw">import</span> RemoteViewer
+
+remote = RemoteViewer(core)
+await remote.start()
+takeover_url = remote.get_takeover_url()
+print(<span class="str">f"Open: {takeover_url}"</span>)
+<span class="com"># Human completes MFA/CAPTCHA in browser</span></code></pre>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Google OAuth 2.0 Device Flow <span class="tag planned">Planned</span></div>
+                    <div class="card-desc">Authorized API access to Gmail/Drive/Calendar without browser automation.</div>
+                    <pre><code><span class="kw">from</span> hermes_web_operator.auth.google_oauth <span class="kw">import</span> GoogleOAuth
+
+oauth = GoogleOAuth(config)
+device = await oauth.start_device_flow()
+print(<span class="str">f"Visit: {device.verification_uri}"</span>)
+print(<span class="str">f"Code: {device.user_code}"</span>)
+
+tokens = await oauth.wait_for_token(device)
+<span class="com"># Use with Gmail/Drive/Calendar APIs</span></code></pre>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Workflow with Checkpoints <span class="tag wip">WIP</span></div>
+                    <div class="card-desc">Run multi-step workflows with automatic checkpointing and task memory for resume.</div>
+                    <pre><code><span class="kw">from</span> hermes_web_operator.workflows.executor <span class="kw">import</span> WorkflowExecutor
+
+executor = WorkflowExecutor(core, tab_manager)
+execution = await executor.execute(<span class="str">"my_workflow"</span>, {...})
+
+<span class="com"># Resume after interruption</span>
+resumed = await executor.resume(execution.id)</code></pre>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Navigation Strategy Extraction <span class="tag planned">Planned</span></div>
+                    <div class="card-desc">Extract reusable strategies from successful workflows, security review, store as skills.</div>
+                    <pre><code><span class="kw">from</span> hermes_web_operator.workflows.strategy <span class="kw">import</span> NavigationStrategyExtractor
+
+extractor = NavigationStrategyExtractor(tab_manager, config)
+strategy = await extractor.extract_from_execution(<span class="str">"github_login"</span>, ctx)
+await extractor.save_for_review(strategy)
+extractor.approve_strategy(strategy.id, <span class="str">"Verified"</span>)
+result = await extractor.execute_strategy(strategy.id, vars, tab_id)</code></pre>
+                </div>
+            </section>
+        </main>
+
+        <div class="lifecycle-info">
+            <strong>Page Lifecycle:</strong> This page auto-archives after 1 hour of inactivity. Archived pages are retained for 24 hours before deletion. Use the archive button below to manually archive, or withdraw within 24h to restore.
         </div>
 
-        <div class="section">
-            <div class="section-title">Hermes Tools (18 Registered)</div>
-            <div class="card-grid">
-                <div class="card"><div class="card-title">browser_open</div><div class="card-desc">Open URL in new tab</div></div>
-                <div class="card"><div class="card-title">browser_navigate</div><div class="card-desc">Navigate existing tab</div></div>
-                <div class="card"><div class="card-title">browser_screenshot</div><div class="card-desc">Capture page/element</div></div>
-                <div class="card"><div class="card-title">browser_inspect</div><div class="card-desc">DOM, AX tree, element info</div></div>
-                <div class="card"><div class="card-title">browser_click</div><div class="card-desc">Click element</div></div>
-                <div class="card"><div class="card-title">browser_type</div><div class="card-desc">Type text into element</div></div>
-                <div class="card"><div class="card-title">browser_fill_form</div><div class="card-desc">Fill form with data dict</div></div>
-                <div class="card"><div class="card-title">browser_select</div><div class="card-desc">Select dropdown option</div></div>
-                <div class="card"><div class="card-title">browser_upload</div><div class="card-desc">Upload file</div></div>
-                <div class="card"><div class="card-title">browser_download</div><div class="card-desc">Download file</div></div>
-                <div class="card"><div class="card-title">browser_tabs</div><div class="card-desc">List/close/activate tabs</div></div>
-                <div class="card"><div class="card-title">browser_session_status</div><div class="card-desc">Get browser state</div></div>
-                <div class="card"><div class="card-title">browser_wait</div><div class="card-desc">Wait for selector/URL/load</div></div>
-                <div class="card"><div class="card-title">browser_recover</div><div class="card-desc">Attempt error recovery</div></div>
-                <div class="card"><div class="card-title">browser_plan</div><div class="card-desc">Generate navigation plan</div></div>
-                <div class="card"><div class="card-title">browser_strategy</div><div class="card-desc">Manage nav strategies</div></div>
-                <div class="card"><div class="card-title">browser_profile</div><div class="card-desc">Manage browser profiles</div></div>
-                <div class="card"><div class="card-title">browser_takeover</div><div class="card-desc">Human takeover via noVNC</div></div>
-                <div class="card"><div class="card-title">browser_redact</div><div class="card-desc">Redact credentials</div></div>
-            </div>
+        <div style="display: flex; gap: 0.5rem; margin-top: 1.5rem;">
+            <button class="btn primary" id="archiveBtn">Archive Now</button>
+            <button class="btn" id="withdrawBtn" style="display: none;">Withdraw Archive</button>
+            <button class="btn" id="refreshBtn">Refresh Page</button>
         </div>
 
-        <div class="section">
-            <div class="section-title">Built-in Workflows</div>
-            <div class="card-grid">
-                <div class="card"><div class="card-title">account_registration</div><div class="card-desc">Register new account (email/password or Google SSO)</div></div>
-                <div class="card"><div class="card-title">site_management</div><div class="card-desc">Navigate authenticated dashboard, make changes</div></div>
-                <div class="card"><div class="card-title">research</div><div class="card-desc">Multi-site search, extract, compare</div></div>
-                <div class="card"><div class="card-title">file_management</div><div class="card-desc">Upload/download via Drive, Gmail, or web</div></div>
-            </div>
-        </div>
-
-        <div class="status-bar">
-            <div class="status-item"><span class="status-dot"></span><span>Browser Core: <span style="color:#7ee787">RUNNING</span></span></div>
-            <div class="status-item"><span class="status-dot"></span><span>Playwright: <span style="color:#7ee787">v1.48.0</span></span></div>
-            <div class="status-item"><span class="status-dot"></span><span>Profiles: <span style="color:#79c0ff">3/3</span></span></div>
-            <div class="status-item"><span class="status-dot"></span><span>Keyring: <span style="color:#7ee787">UNLOCKED</span></span></div>
-            <div class="status-item"><span class="status-dot"></span><span>noVNC: <span style="color:#79c0ff">PORT 6080</span></span></div>
-            <div class="status-item"><span class="status-dot warning blink"></span><span>Pages: <span style="color:#d29922">LIVE</span></span></div>
-        </div>
-
-        <div class="footer">
-            <p>Repository: <a href="https://github.com/pocketshopsales-code/scratch-pad" target="_blank">pocketshopsales-code/scratch-pad</a></p>
-            <p>Hermes Universal Web Operator — <code>~/.hermes/plugins/hermes-web-operator/</code></p>
-            <p style="margin-top: 1rem;">⚡ <span class="blink">_</span></p>
-        </div>
+        <footer>
+            <p>Hermes Agent Scratch Pad — <a href="https://github.com/pocketshopsales-code/scratch-pad" target="_blank">Repository</a></p>
+            <p>Public repo — error logs and code presentation only</p>
+        </footer>
     </div>
+
+    <script>
+        // Tab switching
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Lifecycle management (client-side simulation - real logic in GitHub Actions)
+        const archiveBtn = document.getElementById('archiveBtn');
+        const withdrawBtn = document.getElementById('withdrawBtn');
+        const refreshBtn = document.getElementById('refreshBtn');
+
+        let archived = false;
+        const archiveTime = localStorage.getItem('scratchpad_archived_at');
+        if (archiveTime) {
+            const elapsed = Date.now() - parseInt(archiveTime);
+            if (elapsed < 24 * 60 * 60 * 1000) {
+                archived = true;
+                archiveBtn.style.display = 'none';
+                withdrawBtn.style.display = 'inline-block';
+            } else {
+                localStorage.removeItem('scratchpad_archived_at');
+            }
+        }
+
+        archiveBtn.addEventListener('click', () => {
+            localStorage.setItem('scratchpad_archived_at', Date.now().toString());
+            archived = true;
+            archiveBtn.style.display = 'none';
+            withdrawBtn.style.display = 'inline-block';
+            alert('Page archived. Will be deleted in 24 hours unless withdrawn.');
+        });
+
+        withdrawBtn.addEventListener('click', () => {
+            localStorage.removeItem('scratchpad_archived_at');
+            archived = false;
+            archiveBtn.style.display = 'inline-block';
+            withdrawBtn.style.display = 'none';
+            alert('Archive withdrawn. Page is live again.');
+        });
+
+        refreshBtn.addEventListener('click', () => {
+            location.reload();
+        });
+    </script>
 </body>
 </html>
