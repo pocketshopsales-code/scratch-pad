@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logs — Hermes Scratch Pad</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'JetBrains Mono', monospace; background: #0d1117; color: #e6edf3; min-height: 100vh; line-height: 1.5; }
+        .terminal { max-width: 1000px; margin: 0 auto; padding: 2rem; }
+        .header { border-bottom: 1px solid #30363d; padding-bottom: 1.5rem; margin-bottom: 2rem; }
+        .prompt { color: #7ee787; font-weight: bold; }
+        .path { color: #79c0ff; }
+        .branch { color: #a371f7; background: #2d1b4e; padding: 0 0.5rem; border-radius: 3px; font-size: 0.85em; }
+        h1 { font-size: 2rem; font-weight: 700; margin: 1rem 0; background: linear-gradient(135deg, #7ee787, #79c0ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .nav { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+        .nav a { padding: 0.75rem 1.5rem; background: #161b22; border: 1px solid #30363d; border-radius: 6px; color: #e6edf3; text-decoration: none; }
+        .nav a:hover, .nav a.active { border-color: #79c0ff; background: #1f2a3a; }
+        .log-entry { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 1rem; margin: 1rem 0; font-size: 0.85rem; overflow-x: auto; }
+        .log-header { display: flex; gap: 1rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+        .log-time { color: #7ee787; }
+        .log-level { padding: 0.1rem 0.5rem; border-radius: 3px; font-size: 0.75rem; font-weight: bold; }
+        .log-level.info { background: #1f3a5f; color: #79c0ff; }
+        .log-level.warn { background: #4d3a1a; color: #d29922; }
+        .log-level.error { background: #4d1a1a; color: #f85149; }
+        .log-level.debug { background: #2d1b4e; color: #a371f7; }
+        .log-source { color: #8b949e; }
+        .log-message { color: #e6edf3; white-space: pre-wrap; word-break: break-word; }
+        .footer { margin-top: 3rem; text-align: center; color: #484f58; font-size: 0.85rem; }
+        .footer a { color: #79c0ff; }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="terminal">
+        <div class="header">
+            <div class="prompt">pocketshopsales-code@hermes:~$</div>
+            <div class="path">cd <span class="branch">main</span> /scratch-pad/logs</div>
+        </div>
+
+        <nav class="nav">
+            <a href="/">🏠 Presentation</a>
+            <a href="/logs/" class="active">📋 Logs</a>
+            <a href="/errors/">🐛 Errors</a>
+            <a href="/presentation/">🎯 Demos</a>
+        </nav>
+
+        <h1>SYSTEM LOGS</h1>
+
+        <div class="log-entry">
+            <div class="log-header">
+                <span class="log-time">2026-12-02T18:04:01Z</span>
+                <span class="log-level info">INFO</span>
+                <span class="log-source">github-pages</span>
+            </div>
+            <div class="log-message">Build completed: scratch-pad (build #1425333763) - duration 40.2s</div>
+        </div>
+
+        <div class="log-entry">
+            <div class="log-header">
+                <span class="log-time">2026-12-02T18:03:21Z</span>
+                <span class="log-level info">INFO</span>
+                <span class="log-source">github-pages</span>
+            </div>
+            <div class="log-message">Build started: scratch-pad (commit b28e3453) - trigger: content update to index.html</div>
+        </div>
+
+        <div class="log-entry">
+            <div class="log-header">
+                <span class="log-time">2026-12-02T18:02:03Z</span>
+                <span class="log-level info">INFO</span>
+                <span class="log-source">github-api</span>
+            </div>
+            <div class="log-message">Repository renamed: hello-world-page -> scratch-pad</div>
+        </div>
+
+        <div class="log-entry">
+            <div class="log-header">
+                <span class="log-time">2026-12-02T17:59:59Z</span>
+                <span class="log-level info">INFO</span>
+                <span class="log-source">github-pages</span>
+            </div>
+            <div class="log-message">Pages build started: hello-world-page (build #1425324203)</div>
+        </div>
+
+        <div class="log-entry">
+            <div class="log-header">
+                <span class="log-time">2026-12-02T17:56:33Z</span>
+                <span class="log-level info">INFO</span>
+                <span class="log-source">github-api</span>
+            </div>
+            <div class="log-message">Repository created: hello-world-page (public)</div>
+        </div>
+
+        <div class="log-entry">
+            <div class="log-header">
+                <span class="log-time">2026-12-02T17:55:12Z</span>
+                <span class="log-level info">INFO</span>
+                <span class="log-source">hermes-web-operator</span>
+            </div>
+            <div class="log-message">All verification checks passed: Chromium, Playwright, BrowserCore, Keyring, noVNC</div>
+        </div>
+
+        <div class="log-entry">
+            <div class="log-header">
+                <span class="log-time">2026-12-02T17:50:45Z</span>
+                <span class="log-level warn">WARN</span>
+                <span class="log-source">hermes-web-operator.browser</span>
+            </div>
+            <div class="log-message">Google login attempt blocked: reCAPTCHA challenge at accounts.google.com/v3/signin/challenge/recaptcha</div>
+        </div>
+
+        <div class="log-entry">
+            <div class="log-header">
+                <span class="log-time">2026-12-02T17:45:30Z</span>
+                <span class="log-level info">INFO</span>
+                <span class="log-source">hermes-web-operator.auth</span>
+            </div>
+            <div class="log-message">Keyring configured: keyrings.alt.file.PlaintextKeyring (headless mode)</div>
+        </div>
+
+        <div class="log-entry">
+            <div class="log-header">
+                <span class="log-time">2026-12-02T17:40:10Z</span>
+                <span class="log-level info">INFO</span>
+                <span class="log-source">hermes-web-operator.install</span>
+            </div>
+            <div class="log-message">Dependencies installed: playwright 1.48.0, greenlet 3.5.7.dev0, keyrings.alt 5.0.2</div>
+        </div>
+
+        <div class="footer">
+            <p>Hermes Agent Scratch Pad — <a href="https://github.com/pocketshopsales-code/scratch-pad" target="_blank">Repository</a></p>
+            <p>Logs are append-only. Do not store sensitive data in this public repository.</p>
+        </div>
+    </div>
+</body>
+</html>
