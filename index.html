@@ -28,27 +28,27 @@
         .branch { color: #a371f7; background: #2d1b4e; padding: 0 0.5rem; border-radius: 3px; font-size: 0.85em; }
         h1 { font-size: 2.5rem; font-weight: 700; margin: 1rem 0; background: linear-gradient(135deg, #7ee787, #79c0ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
         .subtitle { color: #8b949e; font-size: 1.2rem; margin-bottom: 2rem; }
+        .nav { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+        .nav a { padding: 0.75rem 1.5rem; background: #161b22; border: 1px solid #30363d; border-radius: 6px; color: #e6edf3; text-decoration: none; transition: all 0.2s; }
+        .nav a:hover, .nav a.active { border-color: #79c0ff; background: #1f2a3a; }
         .section { margin: 2rem 0; padding: 1.5rem; background: #161b22; border: 1px solid #30363d; border-radius: 8px; }
         .section-title { color: #7ee787; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1rem; border-bottom: 1px solid #30363d; padding-bottom: 0.5rem; }
-        .capability-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
-        .capability { padding: 1rem; background: #0d1117; border: 1px solid #21262d; border-radius: 6px; transition: border-color 0.2s; }
-        .capability:hover { border-color: #79c0ff; }
-        .cap-name { color: #f0f6fc; font-weight: 600; margin-bottom: 0.5rem; }
-        .cap-desc { color: #8b949e; font-size: 0.9rem; }
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+        .card { padding: 1rem; background: #0d1117; border: 1px solid #21262d; border-radius: 6px; transition: border-color 0.2s; }
+        .card:hover { border-color: #79c0ff; }
+        .card-title { color: #f0f6fc; font-weight: 600; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+        .card-desc { color: #8b949e; font-size: 0.9rem; }
         .status-bar { display: flex; gap: 2rem; margin-top: 2rem; padding: 1rem; background: #161b22; border: 1px solid #30363d; border-radius: 6px; flex-wrap: wrap; }
         .status-item { display: flex; align-items: center; gap: 0.5rem; }
         .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #7ee787; box-shadow: 0 0 8px #7ee787; }
-        .status-dot.building { background: #d29922; box-shadow: 0 0 8px #d29922; }
+        .status-dot.warning { background: #d29922; box-shadow: 0 0 8px #d29922; }
         .footer { margin-top: 3rem; text-align: center; color: #484f58; font-size: 0.85rem; }
         .footer a { color: #79c0ff; text-decoration: none; }
         .footer a:hover { text-decoration: underline; }
         .blink { animation: blink 1s infinite; }
         @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
         code { background: #161b22; padding: 0.15rem 0.4rem; border-radius: 3px; color: #ffa657; }
-        kbd { background: #161b22; border: 1px solid #30363d; padding: 0.1rem 0.4rem; border-radius: 3px; font-family: inherit; }
     </style>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -58,95 +58,66 @@
             <div class="path">cd <span class="branch">main</span> /scratch-pad</div>
         </div>
 
+        <nav class="nav">
+            <a href="/" class="active">🏠 Presentation</a>
+            <a href="/logs/">📋 Logs</a>
+            <a href="/errors/">🐛 Errors</a>
+            <a href="/presentation/">🎯 Demos</a>
+        </nav>
+
         <h1>HERMES AGENT</h1>
         <p class="subtitle">Persistent Browser Automation • Google Identity • Advanced Web Navigation</p>
 
         <div class="section">
             <div class="section-title">Core Capabilities</div>
-            <div class="capability-grid">
-                <div class="capability">
-                    <div class="cap-name">🌐 Persistent Browser</div>
-                    <div class="cap-desc">Chromium with profile persistence (cookies, localStorage, sessions survive restarts)</div>
-                </div>
-                <div class="capability">
-                    <div class="cap-name">👤 Multi-Profile Support</div>
-                    <div class="cap-desc">Isolated browser profiles with independent authentication (default/work/personal)</div>
-                </div>
-                <div class="capability">
-                    <div class="cap-name">🔍 DOM & Accessibility</div>
-                    <div class="cap-desc">Full page analysis, element queries, screenshots, AX tree inspection</div>
-                </div>
-                <div class="capability">
-                    <div class="cap-name">📝 Form Automation</div>
-                    <div class="cap-desc">Detection, filling, validation, submission with credential redaction</div>
-                </div>
-                <div class="capability">
-                    <div class="cap-name">🧠 Intelligent Planner</div>
-                    <div class="cap-desc">DOM+AX+visual understanding for unfamiliar sites, LLM fallback</div>
-                </div>
-                <div class="capability">
-                    <div class="cap-name">🔄 Navigation & Recovery</div>
-                    <div class="cap-desc">Error detection, checkpoint/restore, human-in-the-loop for CAPTCHA/2FA</div>
-                </div>
-                <div class="capability">
-                    <div class="cap-name">🖥️ Remote Human Takeover</div>
-                    <div class="cap-desc">noVNC-based browser viewing for MFA/CAPTCHA completion</div>
-                </div>
-                <div class="capability">
-                    <div class="cap-name">🔐 Google Auth (3 Modes)</div>
-                    <div class="cap-desc">OAuth 2.0 APIs, Browser Sign-In (App Password), Persistent cookies</div>
-                </div>
-                <div class="capability">
-                    <div class="cap-name">⚙️ Workflow Engine</div>
-                    <div class="cap-desc">Pre-built workflows with task memory and strategy extraction</div>
-                </div>
-                <div class="capability">
-                    <div class="cap-name">📚 Navigation Strategies</div>
-                    <div class="cap-desc">Extracted from workflows, security-reviewed, storable as skills</div>
-                </div>
-                <div class="capability">
-                    <div class="cap-name">🧠 Browser Task Memory</div>
-                    <div class="cap-desc">Resume interrupted workflows without repeating completed actions</div>
-                </div>
-                <div class="capability">
-                    <div class="cap-name">🛡️ Strict Credential Redaction</div>
-                    <div class="cap-desc">Screenshots, logs, errors, model context automatically sanitized</div>
-                </div>
+            <div class="card-grid">
+                <div class="card"><div class="card-title">🌐 Persistent Browser</div><div class="card-desc">Chromium with profile persistence (cookies, localStorage, sessions survive restarts)</div></div>
+                <div class="card"><div class="card-title">👤 Multi-Profile Support</div><div class="card-desc">Isolated browser profiles with independent authentication (default/work/personal)</div></div>
+                <div class="card"><div class="card-title">🔍 DOM & Accessibility</div><div class="card-desc">Full page analysis, element queries, screenshots, AX tree inspection</div></div>
+                <div class="card"><div class="card-title">📝 Form Automation</div><div class="card-desc">Detection, filling, validation, submission with credential redaction</div></div>
+                <div class="card"><div class="card-title">🧠 Intelligent Planner</div><div class="card-desc">DOM+AX+visual understanding for unfamiliar sites, LLM fallback</div></div>
+                <div class="card"><div class="card-title">🔄 Navigation & Recovery</div><div class="card-desc">Error detection, checkpoint/restore, human-in-the-loop for CAPTCHA/2FA</div></div>
+                <div class="card"><div class="card-title">🖥️ Remote Human Takeover</div><div class="card-desc">noVNC-based browser viewing for MFA/CAPTCHA completion</div></div>
+                <div class="card"><div class="card-title">🔐 Google Auth (3 Modes)</div><div class="card-desc">OAuth 2.0 APIs, Browser Sign-In (App Password), Persistent cookies</div></div>
+                <div class="card"><div class="card-title">⚙️ Workflow Engine</div><div class="card-desc">Pre-built workflows with task memory and strategy extraction</div></div>
+                <div class="card"><div class="card-title">📚 Navigation Strategies</div><div class="card-desc">Extracted from workflows, security-reviewed, storable as skills</div></div>
+                <div class="card"><div class="card-title">🧠 Browser Task Memory</div><div class="card-desc">Resume interrupted workflows without repeating completed actions</div></div>
+                <div class="card"><div class="card-title">🛡️ Strict Credential Redaction</div><div class="card-desc">Screenshots, logs, errors, model context automatically sanitized</div></div>
             </div>
         </div>
 
         <div class="section">
             <div class="section-title">Hermes Tools (18 Registered)</div>
-            <div class="capability-grid">
-                <div class="capability"><div class="cap-name">browser_open</div><div class="cap-desc">Open URL in new tab</div></div>
-                <div class="capability"><div class="cap-name">browser_navigate</div><div class="cap-desc">Navigate existing tab</div></div>
-                <div class="capability"><div class="cap-name">browser_screenshot</div><div class="cap-desc">Capture page/element</div></div>
-                <div class="capability"><div class="cap-name">browser_inspect</div><div class="cap-desc">DOM, AX tree, element info</div></div>
-                <div class="capability"><div class="cap-name">browser_click</div><div class="cap-desc">Click element</div></div>
-                <div class="capability"><div class="cap-name">browser_type</div><div class="cap-desc">Type text into element</div></div>
-                <div class="capability"><div class="cap-name">browser_fill_form</div><div class="cap-desc">Fill form with data dict</div></div>
-                <div class="capability"><div class="cap-name">browser_select</div><div class="cap-desc">Select dropdown option</div></div>
-                <div class="capability"><div class="cap-name">browser_upload</div><div class="cap-desc">Upload file</div></div>
-                <div class="capability"><div class="cap-name">browser_download</div><div class="cap-desc">Download file</div></div>
-                <div class="capability"><div class="cap-name">browser_tabs</div><div class="cap-desc">List/close/activate tabs</div></div>
-                <div class="capability"><div class="cap-name">browser_session_status</div><div class="cap-desc">Get browser state</div></div>
-                <div class="capability"><div class="cap-name">browser_wait</div><div class="cap-desc">Wait for selector/URL/load</div></div>
-                <div class="capability"><div class="cap-name">browser_recover</div><div class="cap-desc">Attempt error recovery</div></div>
-                <div class="capability"><div class="cap-name">browser_plan</div><div class="cap-desc">Generate navigation plan</div></div>
-                <div class="capability"><div class="cap-name">browser_strategy</div><div class="cap-desc">Manage nav strategies</div></div>
-                <div class="capability"><div class="cap-name">browser_profile</div><div class="cap-desc">Manage browser profiles</div></div>
-                <div class="capability"><div class="cap-name">browser_takeover</div><div class="cap-desc">Human takeover via noVNC</div></div>
-                <div class="capability"><div class="cap-name">browser_redact</div><div class="cap-desc">Redact credentials</div></div>
+            <div class="card-grid">
+                <div class="card"><div class="card-title">browser_open</div><div class="card-desc">Open URL in new tab</div></div>
+                <div class="card"><div class="card-title">browser_navigate</div><div class="card-desc">Navigate existing tab</div></div>
+                <div class="card"><div class="card-title">browser_screenshot</div><div class="card-desc">Capture page/element</div></div>
+                <div class="card"><div class="card-title">browser_inspect</div><div class="card-desc">DOM, AX tree, element info</div></div>
+                <div class="card"><div class="card-title">browser_click</div><div class="card-desc">Click element</div></div>
+                <div class="card"><div class="card-title">browser_type</div><div class="card-desc">Type text into element</div></div>
+                <div class="card"><div class="card-title">browser_fill_form</div><div class="card-desc">Fill form with data dict</div></div>
+                <div class="card"><div class="card-title">browser_select</div><div class="card-desc">Select dropdown option</div></div>
+                <div class="card"><div class="card-title">browser_upload</div><div class="card-desc">Upload file</div></div>
+                <div class="card"><div class="card-title">browser_download</div><div class="card-desc">Download file</div></div>
+                <div class="card"><div class="card-title">browser_tabs</div><div class="card-desc">List/close/activate tabs</div></div>
+                <div class="card"><div class="card-title">browser_session_status</div><div class="card-desc">Get browser state</div></div>
+                <div class="card"><div class="card-title">browser_wait</div><div class="card-desc">Wait for selector/URL/load</div></div>
+                <div class="card"><div class="card-title">browser_recover</div><div class="card-desc">Attempt error recovery</div></div>
+                <div class="card"><div class="card-title">browser_plan</div><div class="card-desc">Generate navigation plan</div></div>
+                <div class="card"><div class="card-title">browser_strategy</div><div class="card-desc">Manage nav strategies</div></div>
+                <div class="card"><div class="card-title">browser_profile</div><div class="card-desc">Manage browser profiles</div></div>
+                <div class="card"><div class="card-title">browser_takeover</div><div class="card-desc">Human takeover via noVNC</div></div>
+                <div class="card"><div class="card-title">browser_redact</div><div class="card-desc">Redact credentials</div></div>
             </div>
         </div>
 
         <div class="section">
             <div class="section-title">Built-in Workflows</div>
-            <div class="capability-grid">
-                <div class="capability"><div class="cap-name">account_registration</div><div class="cap-desc">Register new account (email/password or Google SSO)</div></div>
-                <div class="capability"><div class="cap-name">site_management</div><div class="cap-desc">Navigate authenticated dashboard, make changes</div></div>
-                <div class="capability"><div class="cap-name">research</div><div class="cap-desc">Multi-site search, extract, compare</div></div>
-                <div class="capability"><div class="cap-name">file_management</div><div class="cap-desc">Upload/download via Drive, Gmail, or web</div></div>
+            <div class="card-grid">
+                <div class="card"><div class="card-title">account_registration</div><div class="card-desc">Register new account (email/password or Google SSO)</div></div>
+                <div class="card"><div class="card-title">site_management</div><div class="card-desc">Navigate authenticated dashboard, make changes</div></div>
+                <div class="card"><div class="card-title">research</div><div class="card-desc">Multi-site search, extract, compare</div></div>
+                <div class="card"><div class="card-title">file_management</div><div class="card-desc">Upload/download via Drive, Gmail, or web</div></div>
             </div>
         </div>
 
@@ -156,7 +127,7 @@
             <div class="status-item"><span class="status-dot"></span><span>Profiles: <span style="color:#79c0ff">3/3</span></span></div>
             <div class="status-item"><span class="status-dot"></span><span>Keyring: <span style="color:#7ee787">UNLOCKED</span></span></div>
             <div class="status-item"><span class="status-dot"></span><span>noVNC: <span style="color:#79c0ff">PORT 6080</span></span></div>
-            <div class="status-item"><span class="status-dot building blink"></span><span>Pages Build: <span style="color:#d29922">DEPLOYING</span></span></div>
+            <div class="status-item"><span class="status-dot warning blink"></span><span>Pages: <span style="color:#d29922">LIVE</span></span></div>
         </div>
 
         <div class="footer">
