@@ -1,0 +1,194 @@
+name: Scratch Pad Page Lifecycle
+
+on:
+  schedule:
+    - cron: '0 * * * *'  # Every hour
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Lifecycle action'
+        required: true
+        type: choice
+        options:
+          - archive
+          - withdraw
+          - cleanup
+      page:
+        description: 'Page to act on (default: index.html)'
+        required: false
+        type: string
+        default: 'index.html'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  lifecycle:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci || npm install --legacy-peer-deps
+
+      - name: Run lifecycle management
+        id: lifecycle
+        run: |
+          node << 'EOF'
+          const fs = require('fs');
+          const path = require('path');
+          const { execSync } = require('child_process');
+
+          const PAGE_FILE = process.env.PAGE_FILE || 'index.html';
+          const ACTION = process.env.ACTION || 'auto';
+          const STATE_DIR = '.github/scratchpad-state';
+          const ARCHIVE_DIR = 'archived';
+          const MAX_INACTIVE_HOURS = 1;
+          const MAX_ARCHIVE_HOURS = 24;
+
+          // Ensure directories exist
+          if (!fs.existsSync(STATE_DIR)) fs.mkdirSync(STATE_DIR, { recursive: true });
+          if (!fs.existsSync(ARCHIVE_DIR)) fs.mkdirSync(ARCHIVE_DIR, { recursive: true });
+
+          const stateFile = path.join(STATE_DIR, `${PAGE_FILE}.json`);
+          const now = Date.now();
+
+          function loadState() {
+            if (fs.existsSync(stateFile)) {
+              return JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+            }
+            return { lastActive: now, archived: false, archivedAt: null };
+          }
+
+          function saveState(state) {
+            fs.writeFileSync(stateFile, JSON.stringify(state, null, 2));
+          }
+
+          function archivePage(state) {
+            const archiveName = `${PAGE_FILE}.${Date.now()}.html`;
+            const archivePath = path.join(ARCHIVE_DIR, archiveName);
+            fs.copyFileSync(PAGE_FILE, archivePath);
+            state.archived = true;
+            state.archivedAt = now;
+            saveState(state);
+            console.log(`Archived ${PAGE_FILE} to ${archivePath}`);
+            
+            // Commit archive
+            execSync(`git add ${archivePath} ${stateFile}`, { stdio: 'inherit' });
+            execSync(`git config user.name "github-actions" && git config user.email "actions@github.com"`, { stdio: 'inherit' });
+            execSync(`git commit -m "Archive ${PAGE_FILE} at ${new Date().toISOString()}"`, { stdio: 'inherit' });
+            execSync(`git push`, { stdio: 'inherit' });
+          }
+
+          function withdrawPage(state) {
+            state.archived = false;
+            state.archivedAt = null;
+            state.lastActive = now;
+            saveState(state);
+            console.log(`Withdrew archive for ${PAGE_FILE}`);
+            
+            execSync(`git add ${stateFile}`, { stdio: 'inherit' });
+            execSync(`git config user.name "github-actions" && git config user.email "actions@github.com"`, { stdio: 'inherit' });
+            execSync(`git commit -m "Withdraw archive for ${PAGE_FILE} at ${new Date().toISOString()}"`, { stdio: 'inherit' });
+            execSync(`git push`, { stdio: 'inherit' });
+          }
+
+          function cleanupArchives() {
+            const files = fs.readdirSync(ARCHIVE_DIR);
+            let deleted = 0;
+            for (const file of files) {
+              const filePath = path.join(ARCHIVE_DIR, file);
+              const stats = fs.statSync(filePath);
+              const ageHours = (now - stats.mtimeMs) / (1000 * 60 * 60);
+              if (ageHours > MAX_ARCHIVE_HOURS) {
+                fs.unlinkSync(filePath);
+                console.log(`Deleted old archive: ${file} (${ageHours.toFixed(1)}h old)`);
+                deleted++;
+              }
+            }
+            if (deleted > 0) {
+              execSync(`git add ${ARCHIVE_DIR}`, { stdio: 'inherit' });
+              execSync(`git config user.name "github-actions" && git config user.email "actions@github.com"`, { stdio: 'inherit' });
+              execSync(`git commit -m "Cleanup old archives (${deleted} deleted)"`, { stdio: 'inherit' });
+              execSync(`git push`, { stdio: 'inherit' });
+            }
+          }
+
+          const state = loadState();
+
+          if (ACTION === 'archive') {
+            if (!state.archived) {
+              archivePage(state);
+            } else {
+              console.log('Page already archived');
+            }
+          } else if (ACTION === 'withdraw') {
+            if (state.archived) {
+              withdrawPage(state);
+            } else {
+              console.log('Page not archived');
+            }
+          } else if (ACTION === 'cleanup') {
+            cleanupArchives();
+          } else {
+            // Auto mode - check for auto-archive
+            if (!state.archived) {
+              const inactiveHours = (now - state.lastActive) / (1000 * 60 * 60);
+              if (inactiveHours >= MAX_INACTIVE_HOURS) {
+                console.log(`Auto-archiving after ${inactiveHours.toFixed(1)}h inactivity`);
+                archivePage(state);
+              } else {
+                console.log(`Page active ${inactiveHours.toFixed(1)}h ago, not archiving yet`);
+              }
+            } else {
+              // Check if archived page should be deleted
+              const archivedHours = (now - state.archivedAt) / (1000 * 60 * 60);
+              if (archivedHours >= MAX_ARCHIVE_HOURS) {
+                console.log(`Deleting archived page after ${archivedHours.toFixed(1)}h`);
+                if (fs.existsSync(PAGE_FILE)) fs.unlinkSync(PAGE_FILE);
+                fs.unlinkSync(stateFile);
+                execSync(`git add ${PAGE_FILE} ${stateFile}`, { stdio: 'inherit' });
+                execSync(`git config user.name "github-actions" && git config user.email "actions@github.com"`, { stdio: 'inherit' });
+                execSync(`git commit -m "Delete expired archived page ${PAGE_FILE}"`, { stdio: 'inherit' });
+                execSync(`git push`, { stdio: 'inherit' });
+              }
+            }
+            // Always run cleanup
+            cleanupArchives();
+          }
+          EOF
+        env:
+          PAGE_FILE: ${{ github.event.inputs.page || 'index.html' }}
+          ACTION: ${{ github.event.inputs.action || 'auto' }}
+
+      - name: Update last active timestamp
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        run: |
+          node << 'EOF'
+          const fs = require('fs');
+          const path = require('path');
+          const STATE_DIR = '.github/scratchpad-state';
+          const PAGE_FILE = process.env.PAGE_FILE || 'index.html';
+          const stateFile = path.join(STATE_DIR, `${PAGE_FILE}.json`);
+          
+          if (fs.existsSync(stateFile)) {
+            const state = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+            if (!state.archived) {
+              state.lastActive = Date.now();
+              fs.writeFileSync(stateFile, JSON.stringify(state, null, 2));
+              console.log('Updated last active timestamp');
+            }
+          }
+          EOF
+        env:
+          PAGE_FILE: ${{ github.event.inputs.page || 'index.html' }}
