@@ -320,6 +320,112 @@ result = await extractor.execute_strategy(strategy.id, vars, tab_id)</code></pre
     </div>
 
     <script>
+        // Client-side Credential Redactor - filters sensitive data before display
+        const CredentialRedactor = (() => {
+            const patterns = [
+                // GitHub tokens
+                { regex: /github_pat_[A-Za-z0-9_]{20,}/gi, replacement: 'github_pat_***REDACTED***' },
+                { regex: /ghp_[A-Za-z0-9]{36}/gi, replacement: 'ghp_***REDACTED***' },
+                { regex: /gho_[A-Za-z0-9]{36}/gi, replacement: 'gho_***REDACTED***' },
+                { regex: /ghu_[A-Za-z0-9]{36}/gi, replacement: 'ghu_***REDACTED***' },
+                { regex: /ghs_[A-Za-z0-9]{36}/gi, replacement: 'ghs_***REDACTED***' },
+                { regex: /ghr_[A-Za-z0-9]{36}/gi, replacement: 'ghr_***REDACTED***' },
+                // Generic tokens
+                { regex: /Bearer\s+[A-Za-z0-9._-]{20,}/gi, replacement: 'Bearer ***REDACTED***' },
+                { regex: /api[_-]?key\s*[=:]\s*[A-Za-z0-9._-]{20,}/gi, replacement: 'api_key=***REDACTED***' },
+                { regex: /access[_-]?token\s*[=:]\s*[A-Za-z0-9._-]{20,}/gi, replacement: 'access_token=***REDACTED***' },
+                { regex: /refresh[_-]?token\s*[=:]\s*[A-Za-z0-9._-]{20,}/gi, replacement: 'refresh_token=***REDACTED***' },
+                // Passwords and secrets
+                { regex: /password\s*[=:]\s*[^\s&]+/gi, replacement: 'password=***REDACTED***' },
+                { regex: /secret\s*[=:]\s*[^\s&]+/gi, replacement: 'secret=***REDACTED***' },
+                { regex: /token\s*[=:]\s*[^\s&]+/gi, replacement: 'token=***REDACTED***' },
+                { regex: /credential\s*[=:]\s*[^\s&]+/gi, replacement: 'credential=***REDACTED***' },
+                // Private keys
+                { regex: /-----BEGIN (RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----[\s\S]*?-----END (RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----/gi, replacement: '***PRIVATE KEY REDACTED***' },
+                // JWT tokens
+                { regex: /eyJ[A-Za-z0-9_-]*\.eyJ[A-Za-z0-9_-]*\.[A-Za-z0-9_-]*/gi, replacement: '***JWT REDACTED***' },
+                // Google API keys
+                { regex: /AIza[A-Za-z0-9_-]{35}/gi, replacement: 'AIza***REDACTED***' },
+                // AWS keys
+                { regex: /AKIA[A-Z0-9]{16}/gi, replacement: 'AKIA***REDACTED***' },
+                { regex: /aws_secret_access_key\s*[=:]\s*[A-Za-z0-9/+=]{40}/gi, replacement: 'aws_secret_access_key=***REDACTED***' },
+            ];
+
+            function redact(text) {
+                if (!text || typeof text !== 'string') return text;
+                let result = text;
+                for (const { regex, replacement } of patterns) {
+                    result = result.replace(regex, replacement);
+                }
+                return result;
+            }
+
+            function redactElement(element) {
+                if (element.nodeType === Node.TEXT_NODE) {
+                    const redacted = redact(element.textContent);
+                    if (redacted !== element.textContent) {
+                        element.textContent = redacted;
+                    }
+                } else {
+                    // Process child nodes
+                    for (const child of element.childNodes) {
+                        redactElement(child);
+                    }
+                }
+            }
+
+            function redactAll() {
+                // Redact all text content in the page
+                const walker = document.createTreeWalker(
+                    document.body,
+                    NodeFilter.SHOW_TEXT,
+                    null,
+                    false
+                );
+                const textNodes = [];
+                while (walker.nextNode()) {
+                    textNodes.push(walker.currentNode);
+                }
+                for (const node of textNodes) {
+                    const redacted = redact(node.textContent);
+                    if (redacted !== node.textContent) {
+                        node.textContent = redacted;
+                    }
+                }
+            }
+
+            // Auto-redact on DOM changes
+            const observer = new MutationObserver((mutations) => {
+                for (const mutation of mutations) {
+                    for (const node of mutation.addedNodes) {
+                        if (node.nodeType === Node.TEXT_NODE) {
+                            const redacted = redact(node.textContent);
+                            if (redacted !== node.textContent) {
+                                node.textContent = redacted;
+                            }
+                        } else if (node.nodeType === Node.ELEMENT_NODE) {
+                            redactElement(node);
+                        }
+                    }
+                }
+            });
+
+            return {
+                redact,
+                redactElement,
+                redactAll,
+                startObserving: () => observer.observe(document.body, { childList: true, subtree: true, characterData: true }),
+                stopObserving: () => observer.disconnect(),
+                patterns
+            };
+        })();
+
+        // Initialize redaction on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            CredentialRedactor.redactAll();
+            CredentialRedactor.startObserving();
+        });
+
         // Tab switching
         document.querySelectorAll('.nav-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -327,6 +433,8 @@ result = await extractor.execute_strategy(strategy.id, vars, tab_id)</code></pre
                 document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
                 btn.classList.add('active');
                 document.getElementById(btn.dataset.tab).classList.add('active');
+                // Re-apply redaction after tab switch
+                setTimeout(() => CredentialRedactor.redactAll(), 0);
             });
         });
 
